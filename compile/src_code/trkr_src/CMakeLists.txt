@@ -15,21 +15,20 @@ set(tracker_src
 add_executable(gettrk.x gettrk_main.f ${tracker_src})
 
 # set flags for different compilers in prod mode
-get_filename_component (Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)
 
-if (Fortran_COMPILER_NAME MATCHES "ifx.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
   # ifx fortran compiler flags
   set (CMAKE_Fortran_FLAGS "-fp-model=precise -i4 -r8")
-elseif (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gcc fortran compiler flags
   set (CMAKE_Fortran_FLAGS "-ffp-contract=off -fno-unsafe-math-optimizations -fno-finite-math-only -fno-rounding-math -fno-signed-zeros")
 endif()
 
 # set flags for different compilers in debug mode
-if (Fortran_COMPILER_NAME MATCHES "ifx.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
   # ifx debugging fortran compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -O0")
-elseif (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gfortran debugging compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Wall -Wextra")
 endif()
@@ -128,7 +127,7 @@ add_executable(test_getdata_grib.x test_tracker/test_getdata_grib.F90)
 target_link_libraries(test_getdata_grib.x PRIVATE subroutine_lib)
 target_compile_definitions(test_getdata_grib.x PRIVATE
   TEST_DATA_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/single_trimmed_test_grib.grib2")
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_tracker/test_getdata_grib.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()
@@ -141,7 +140,7 @@ add_executable(test_getdata_netcdf.x test_tracker/test_getdata_netcdf.F90)
 target_link_libraries(test_getdata_netcdf.x PRIVATE subroutine_lib)
 target_compile_definitions(test_getdata_netcdf.x PRIVATE
   TEST_DATA_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/trimmed_test_file.nc")
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_tracker/test_getdata_netcdf.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()
@@ -159,7 +158,7 @@ target_compile_definitions(test_read_nlists.x PRIVATE
   G2_NAMELIST_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/g2namelist.gettrk"
   NCDF_NAMELIST_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/ncdfnamelist.gettrk"
   VTILT_LEVELS_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/vtilt_levels.txt")
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_tracker/test_read_nlists.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()
@@ -175,7 +174,7 @@ add_executable(test_read_fhours.x test_tracker/test_read_fhours.F90)
 target_link_libraries(test_read_fhours.x PRIVATE subroutine_lib)
 target_compile_definitions(test_read_fhours.x PRIVATE
   LEADTIMES_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/leadtimes.txt")
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_tracker/test_read_fhours.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()
@@ -224,7 +223,7 @@ target_link_libraries(test_read_tcv_card.x PRIVATE subroutine_lib)
 target_compile_definitions(test_read_tcv_card.x PRIVATE
   VITALS_GRIB_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/vitals.2023092912"
   VITALS_NCDF_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/vitals.2023082900")
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_tracker/test_read_tcv_card.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()

@@ -39,7 +39,7 @@ executables** the way the run scripts do and check what they write.
 ## tave / vint (`vint/`)
 These use the tracker's GRIB2 fixture,
 `trkr_src/test_tracker/test_data/single_trimmed_test_grib.grib2`
-(and the index in `trkr_src/test_tracker/test_data/e2e_grib/`), which
+(and its index, single_trimmed_test_grib.grib2.idx, in the same folder), which
 carries temperature at 250-500 mb and height at 250-925 mb, every 50
 mb. tave needs exactly 300/350/400/450/500 mb temperature, so it runs
 on the fixture directly.

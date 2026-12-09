@@ -6,22 +6,21 @@
 #----------------------------------------------------------
 
 # set flags for different compilers in prod mode
-get_filename_component (Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)
 
-if (Fortran_COMPILER_NAME MATCHES "ifx.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
   # ifx fortran compiler flags
   set (CMAKE_Fortran_FLAGS "-fp-model=precise -i4 -r8")
-elseif (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gcc fortran compiler flags
   # -fdefault-real-8 -fdefault-double-8 is the gfortran equivalent of ifx's -r8 above
   set (CMAKE_Fortran_FLAGS "-fdefault-real-8 -fdefault-double-8 -ffp-contract=off -fno-unsafe-math-optimizations -fno-finite-math-only -fno-rounding-math -fno-signed-zeros")
 endif()
 
 # set flags for different compilers in debug mode
-if (Fortran_COMPILER_NAME MATCHES "ifx.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
   # ifx debugging fortran compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -O0")
-elseif (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gfortran debugging compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Wall -Wextra")
 endif()
@@ -83,15 +82,14 @@ add_test(NAME test_supvit
 # Independent GRIB2 checker used by the tave/vint tests below.
 add_executable(check_sup_grib.x test_sup/check_sup_grib.F90)
 target_link_libraries(check_sup_grib.x g2::g2_d)
-if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(test_sup/check_sup_grib.F90
     PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
 endif()
 
-# tave/vint run on the tracker's GRIB2 fixture (and its index, built
-# for the end-to-end tracker test).
+# tave/vint run on the tracker's GRIB2 fixture (and its GRIB2 index)
 set(SUP_GRIB  ${CMAKE_SOURCE_DIR}/trkr_src/test_tracker/test_data/single_trimmed_test_grib.grib2)
-set(SUP_INDEX ${CMAKE_SOURCE_DIR}/trkr_src/test_tracker/test_data/e2e_grib/single_trimmed_test_grib.grib2.idx)
+set(SUP_INDEX ${CMAKE_SOURCE_DIR}/trkr_src/test_tracker/test_data/single_trimmed_test_grib.grib2.idx)
 set(SUP_TEST  ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_sup_grib.sh)
 set(SUP_LEVS  ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_data/vint)
 
