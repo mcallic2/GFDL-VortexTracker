@@ -204,6 +204,37 @@ target_link_libraries(test_check_land_mask.x PRIVATE subroutine_lib)
 add_executable(test_divcal.x test_tracker/test_divcal.F90)
 target_link_libraries(test_divcal.x PRIVATE subroutine_lib)
 
+add_executable(test_subtract_cor.x test_tracker/test_subtract_cor.F90)
+target_link_libraries(test_subtract_cor.x PRIVATE subroutine_lib)
+
+add_executable(test_argreplace.x test_tracker/test_argreplace.F90)
+target_link_libraries(test_argreplace.x PRIVATE subroutine_lib)
+
+add_executable(test_thickness_calc.x test_tracker/test_thickness_calc.F90)
+target_link_libraries(test_thickness_calc.x PRIVATE subroutine_lib)
+
+# test_read_tcv_card is a REGRESSION test against the real tcvitals
+# files already used by the GRIB2/NetCDF tests. read_tcv_card hardcodes
+# the filename "tcvit_rsmc_storms.txt" in the current working directory
+# (run/subscripts/IOfiles.sh copies vitals.${ymdh} there in a real run),
+# so this test copies each fixture there at runtime and will leave a
+# tcvit_rsmc_storms.txt behind in whatever directory it's run from.
+add_executable(test_read_tcv_card.x test_tracker/test_read_tcv_card.F90)
+target_link_libraries(test_read_tcv_card.x PRIVATE subroutine_lib)
+target_compile_definitions(test_read_tcv_card.x PRIVATE
+  VITALS_GRIB_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/vitals.2023092912"
+  VITALS_NCDF_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test_tracker/test_data/vitals.2023082900")
+if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+  set_source_files_properties(test_tracker/test_read_tcv_card.F90
+    PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
+endif()
+
+# test_find_maxmin drives the core center-finding routine with
+# synthetic, analytic fields (Gaussian lows/highs at a known, off-grid
+# center) on both a regional and a global grid.
+add_executable(test_find_maxmin.x test_tracker/test_find_maxmin.F90)
+target_link_libraries(test_find_maxmin.x PRIVATE subroutine_lib)
+
 # unit test suit
 add_test(test_calccorr ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/calccorr.x)
 add_test(test_avgcalc ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_avgcalc.x)
@@ -236,3 +267,8 @@ add_test(test_check_valid_point ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracke
 add_test(test_compute_q_from_rh ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_compute_q_from_rh.x)
 add_test(test_check_land_mask ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_check_land_mask.x)
 add_test(test_divcal ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_divcal.x)
+add_test(test_subtract_cor ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_subtract_cor.x)
+add_test(test_argreplace ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_argreplace.x)
+add_test(test_thickness_calc ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_thickness_calc.x)
+add_test(test_read_tcv_card ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_read_tcv_card.x)
+add_test(test_find_maxmin ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_find_maxmin.x)
