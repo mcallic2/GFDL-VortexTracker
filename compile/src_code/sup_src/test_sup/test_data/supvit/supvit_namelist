@@ -1,0 +1,4 @@
+&datenowin dnow%yy=23, dnow%mm=09, dnow%dd=29, dnow%hh=12/
+&dateoldin dold%yy=23, dold%mm=09, dold%dd=29, dold%hh=06/
+&datefuturein dfuture%yy=23, dfuture%mm=09, dfuture%dd=29, dfuture%hh=18/
+&hourinfo vit_hr_incr=6/
