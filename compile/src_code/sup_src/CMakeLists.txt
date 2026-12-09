@@ -13,7 +13,8 @@ if (Fortran_COMPILER_NAME MATCHES "ifx.*")
   set (CMAKE_Fortran_FLAGS "-fp-model=precise -i4 -r8")
 elseif (Fortran_COMPILER_NAME MATCHES "gfortran.*")
   # gcc fortran compiler flags
-  set (CMAKE_Fortran_FLAGS "-ffp-contract=off -fno-unsafe-math-optimizations -fno-finite-math-only -fno-rounding-math -fno-signed-zeros")
+  # -fdefault-real-8 -fdefault-double-8 is the gfortran equivalent of ifx's -r8 above
+  set (CMAKE_Fortran_FLAGS "-fdefault-real-8 -fdefault-double-8 -ffp-contract=off -fno-unsafe-math-optimizations -fno-finite-math-only -fno-rounding-math -fno-signed-zeros")
 endif()
 
 # set flags for different compilers in debug mode
