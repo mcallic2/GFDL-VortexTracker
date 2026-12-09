@@ -66,3 +66,59 @@ target_link_libraries(
   g2::g2_d)
 
 install(TARGETS vint.x DESTINATION ${CMAKE_SOURCE_DIR}/exec)
+
+#------------------------------------------------
+# Everything below this is set up for testing the support programs.
+# See test_sup/test_data/README.md for what each test checks and
+# where its fixtures came from.
+
+# supvit: runs the real executable on a synthetic vitals file covering
+# every duplicate / late / missing / future-storm path.
+add_test(NAME test_supvit
+  COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_supvit.sh
+          $<TARGET_FILE:supvit.x>
+          ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_data/supvit
+          ${CMAKE_BINARY_DIR}/test_supvit_work)
+
+# Independent GRIB2 checker used by the tave/vint tests below.
+add_executable(check_sup_grib.x test_sup/check_sup_grib.F90)
+target_link_libraries(check_sup_grib.x g2::g2_d)
+if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
+  set_source_files_properties(test_sup/check_sup_grib.F90
+    PROPERTIES COMPILE_OPTIONS "-ffree-line-length-none")
+endif()
+
+# tave/vint run on the tracker's GRIB2 fixture (and its index, built
+# for the end-to-end tracker test).
+set(SUP_GRIB  ${CMAKE_SOURCE_DIR}/trkr_src/test_tracker/test_data/single_trimmed_test_grib.grib2)
+set(SUP_INDEX ${CMAKE_SOURCE_DIR}/trkr_src/test_tracker/test_data/e2e_grib/single_trimmed_test_grib.grib2.idx)
+set(SUP_TEST  ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_sup_grib.sh)
+set(SUP_LEVS  ${CMAKE_CURRENT_SOURCE_DIR}/test_sup/test_data/vint)
+
+add_test(NAME test_tave
+  COMMAND bash ${SUP_TEST} tave $<TARGET_FILE:tave.x> $<TARGET_FILE:check_sup_grib.x>
+          ${SUP_GRIB} ${SUP_INDEX} ${CMAKE_BINARY_DIR}/test_tave_work)
+
+add_test(NAME test_vint_height
+  COMMAND bash ${SUP_TEST} vint $<TARGET_FILE:vint.x> $<TARGET_FILE:check_sup_grib.x>
+          ${SUP_GRIB} ${SUP_INDEX} ${CMAKE_BINARY_DIR}/test_vint_height_work
+          ${SUP_LEVS}/hgt_levs_coarse.txt 7)
+
+add_test(NAME test_vint_temperature
+  COMMAND bash ${SUP_TEST} vint $<TARGET_FILE:vint.x> $<TARGET_FILE:check_sup_grib.x>
+          ${SUP_GRIB} ${SUP_INDEX} ${CMAKE_BINARY_DIR}/test_vint_temperature_work
+          ${SUP_LEVS}/tmp_levs_coarse.txt 11)
+
+# vint must stop with an error (not write garbage) when its input
+# levels don't bracket every required output level...
+add_test(NAME test_vint_rejects_unbracketed_levels
+  COMMAND bash ${SUP_TEST} vint_must_fail $<TARGET_FILE:vint.x> -
+          ${SUP_GRIB} ${SUP_INDEX} ${CMAKE_BINARY_DIR}/test_vint_unbracketed_work
+          ${SUP_LEVS}/tmp_levs_no_upper.txt 11)
+
+# ...including when the levels file is empty, as the placeholder
+# run/init_data/hgt_levs.txt and tmp_levs.txt currently are.
+add_test(NAME test_vint_rejects_empty_levels
+  COMMAND bash ${SUP_TEST} vint_must_fail $<TARGET_FILE:vint.x> -
+          ${SUP_GRIB} ${SUP_INDEX} ${CMAKE_BINARY_DIR}/test_vint_empty_work
+          ${SUP_LEVS}/empty_levs.txt 7)
