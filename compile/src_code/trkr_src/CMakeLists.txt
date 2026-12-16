@@ -12,7 +12,20 @@ set(tracker_src
   cwaitfor.c
   CACHE INTERNAL "")
 
-add_executable(gettrk.x gettrk_main.f ${tracker_src})
+# Compile the shared tracker sources once. gettrk.x and every unit test
+# link this library, so the .mod files are written by one target only and
+# parallel builds (make -j) don't collide.
+add_library(subroutine_lib ${tracker_src})
+
+target_link_libraries(
+  subroutine_lib
+  PUBLIC
+  g2::g2_d
+  NetCDF::NetCDF_Fortran
+  ${JASPER_LIBRARIES}
+  ${PNG_LIBRARIES})
+
+add_executable(gettrk.x gettrk_main.f)
 
 # set flags for different compilers in prod mode
 
@@ -33,29 +46,11 @@ elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Wall -Wextra")
 endif()
 
-
-target_link_libraries(
-  gettrk.x
-  g2::g2_d
-  NetCDF::NetCDF_Fortran
-  ${JASPER_LIBRARIES}
-  ${PNG_LIBRARIES})
-
+target_link_libraries(gettrk.x PRIVATE subroutine_lib)
 install(TARGETS gettrk.x DESTINATION ${CMAKE_SOURCE_DIR}/exec)
 
 #------------------------------------------------
 # Everything below this is set up for unit testing
-
-
-# create a different library for test executables
-add_library(subroutine_lib ${tracker_src})
-
-target_link_libraries(
-  subroutine_lib
-  g2::g2_d
-  NetCDF::NetCDF_Fortran
-  ${JASPER_LIBRARIES}
-  ${PNG_LIBRARIES})
 
 # create test executables
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/src/tracker/exec) # put any build executables in exec directory
