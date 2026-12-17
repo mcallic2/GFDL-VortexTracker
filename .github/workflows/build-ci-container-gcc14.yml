@@ -7,8 +7,6 @@
 # QEMU emulation on an x86 runner would take far longer than GitHub's
 # 6-hour job limit, because Spack compiles GCC and the whole library stack
 # from source.
-#
-# Place this file in .github/workflows/ in the repository.
 
 name: Build GNU CI container (GCC 14)
 
