@@ -4,12 +4,17 @@ on: [push, pull_request]
 
 jobs:
   build:
+    name: Build and test (${{ matrix.tag }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false    # let both compilers finish even if one fails
+      matrix:
+        tag: [gcc14.2.1_spackv1.2, gcc15.2.1_spackv1.2]      
     defaults:
       run:
         working-directory: ./compile/src_code
     container:
-      image: ghcr.io/noaa-gfdl/gfdl-vortextracker/vortex-ci-gnu:gcc14.2.0_spackv1.2
+      image: ghcr.io/noaa-gfdl/vortex-ci-gnu:${{ matrix.tag }}
       env:
         NetCDF_INCLUDE_DIRS: "/opt/views/view/include/"
 
@@ -29,12 +34,9 @@ jobs:
             exit 1
           fi
         done
-    - name: Build & compile code
-      run: |
-        mkdir -p build && cd build
-        cmake -DCMAKE_PREFIX_PATH="/opt/views/view/" ..
-        make
+    - name: Configure
+      run: cmake -S . -B build -DCMAKE_PREFIX_PATH="/opt/views/view/"
+    - name: Build
+      run: cmake --build build -j$(nproc)
     - name: Run tests
-      run: |
-        cd build
-        make test
+      run: ctest --test-dir build --output-on-failure
