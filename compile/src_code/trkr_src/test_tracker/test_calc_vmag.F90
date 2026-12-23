@@ -13,6 +13,7 @@ program test_subroutine_calc_vmag
   implicit none
 
   integer, parameter        :: imx = 5, jmx = 5
+  real, parameter           :: tol = 1.0e-5
   real, dimension(imx, jmx) :: test_xu, test_xv
   real, dimension(imx, jmx) :: test_wspeed, expected_wspeed
   integer                   :: icvret
@@ -23,7 +24,7 @@ program test_subroutine_calc_vmag
 
   call calc_vmag(test_xu, test_xv, imx, jmx, test_wspeed, icvret)
 
-  if (all(test_wspeed .ne. expected_wspeed)) then
+  if (any (abs(test_wspeed - expected_wspeed) > tol)) then
     write(*,*) "Error in test calc_vmag"
     write(*,*) "Expected ", expected_wspeed, " but got ", test_wspeed
     error stop

@@ -13,6 +13,7 @@ program test_subroutine_getcorr
   implicit none
 
   integer, parameter :: test_inum = 4
+  real, parameter    :: tol = 1.0e-5
   real               :: test_xarr(test_inum), test_yarr(test_inum)
   real               :: test_zmean, expected_zmean
   real               :: test_zdiff(test_inum), expected_zdiff(test_inum)
@@ -37,11 +38,11 @@ program test_subroutine_getcorr
 
   !----------------------------------------------
   ! test subroutine getdiff
-  expected_zdiff = (/-3.0, -1.0, 1.0, -3.0/)
+  expected_zdiff = (/3.0, -1.0, 1.0, 3.0/)
 
   call getdiff(test_xarr, test_inum, test_zmean, test_zdiff)
 
-  if (all(test_zdiff .ne. expected_zdiff)) then
+  if (any (abs(test_zdiff - expected_zdiff) > tol)) then
     write(*,*) "Error in test getdiff"
     write(*,*) "Expected ", expected_zdiff, " but got ", test_zdiff
     error stop
@@ -67,7 +68,7 @@ program test_subroutine_getcorr
 
   call getyestim(test_xarr, test_slope, test_yint, test_inum, test_yestim)
 
-  if (all(test_yestim .ne. expected_yestim)) then
+  if (any (abs(test_yestim - expected_yestim) > tol)) then
     write(*,*) "Error in test getyestim"
     write(*,*) "Expected ", expected_yestim, " but got ", test_yestim
     error stop
@@ -79,7 +80,7 @@ program test_subroutine_getcorr
 
   call getresid(test_yarr, test_yestim, test_inum, test_resid)
  
-  if (all(test_resid .ne. expected_resid)) then
+  if (any (abs(test_resid - expected_resid) > tol)) then
     write(*,*) "Error in test getyresid"
     write(*,*) "Expected ", expected_resid, " but got ", test_resid
     error stop
