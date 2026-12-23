@@ -38,7 +38,7 @@ program test_subroutine_getcorr
 
   !----------------------------------------------
   ! test subroutine getdiff
-  expected_zdiff = (/3.0, -1.0, 1.0, 3.0/)
+  expected_zdiff = (/-3.0, -1.0, 1.0, 3.0/)
 
   call getdiff(test_xarr, test_inum, test_zmean, test_zdiff)
 
