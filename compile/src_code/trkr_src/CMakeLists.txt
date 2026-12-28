@@ -28,18 +28,20 @@ target_link_libraries(
 add_executable(gettrk.x gettrk_main.f)
 
 # set flags for different compilers in prod mode
-
 if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
   # ifx fortran compiler flags
   set (CMAKE_Fortran_FLAGS "-fp-model=precise -i4 -r8")
+elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "Intel")
+  # older Intel compiler (ifort), used through the ftn wrapper on Gaea
+  # keep the flags Gaea's modules already set
+  set (CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fp-model precise -i4 -r8")
 elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gcc fortran compiler flags
   set (CMAKE_Fortran_FLAGS "-ffp-contract=off -fno-unsafe-math-optimizations -fno-finite-math-only -fno-rounding-math -fno-signed-zeros")
 endif()
 
 # set flags for different compilers in debug mode
-if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
-  # ifx debugging fortran compiler flags
+if (CMAKE_Fortran_COMPILER_ID MATCHES "^(Intel|IntelLLVM)$")  # ifx debugging fortran compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -O0")
 elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # gfortran debugging compiler flags
