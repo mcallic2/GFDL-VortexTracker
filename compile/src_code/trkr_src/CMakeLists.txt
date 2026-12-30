@@ -253,6 +253,8 @@ add_test(test_rvcal ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_
 add_test(test_barnes ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_barnes.x)
 add_test(test_getdata_grib ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_getdata_grib.x)
 add_test(test_getdata_netcdf ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_getdata_netcdf.x)
+# the tracker's NetCDF error handler exits with a success code, so check its message too
+set_tests_properties(test_getdata_netcdf PROPERTIES FAIL_REGULAR_EXPRESSION "Tracker NetCDF error")
 add_test(test_read_nlists ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_read_nlists.x)
 add_test(test_read_fhours ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_read_fhours.x)
 add_test(test_check_bounds ${subroutine_lib} ${CMAKE_BINARY_DIR}/src/tracker/exec/test_check_bounds.x)

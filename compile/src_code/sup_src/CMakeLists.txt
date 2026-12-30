@@ -20,7 +20,7 @@ elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
 endif()
 
 # set flags for different compilers in debug mode
-if (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
+if (CMAKE_Fortran_COMPILER_ID MATCHES "^(Intel|IntelLLVM)$")
   # ifx debugging fortran compiler flags
   set (CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -O0")
 elseif (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
