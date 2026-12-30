@@ -14,7 +14,7 @@ jobs:
       run:
         working-directory: ./compile/src_code
     container:
-      image: ghcr.io/noaa-gfdl/vortex-ci-gnu:${{ matrix.tag }}
+      image: ghcr.io/noaa-gfdl/vortex-ci:${{ matrix.tag }}
       env:
         NetCDF_INCLUDE_DIRS: "/opt/views/view/include/"
 
