@@ -121,9 +121,16 @@ RUN /opt/rh/gcc-toolset-14/root/usr/bin/gcc --version \
 # Spack's activate.sh (run by the entrypoint for `docker run`) sets PATH to a fixed
 # value from the build stage, which drops gcc-toolset-14. Put it back in front.
 RUN echo 'export PATH=/opt/rh/gcc-toolset-14/root/usr/bin:$PATH;' >> /opt/spack-environment/activate.sh
-# git and git-lfs must both be present so actions/checkout does a real clone
-# and can pull LFS test data (lfs: true). Fail the image build if either is missing.
+# git must be present so actions/checkout does a real clone and get-tracker works.
+# git-lfs is only needed for older commits that kept the test data in Git LFS.
+# Fail the image build if either is missing.
 RUN git --version && git lfs version
+# get-tracker downloads and compiles the tracker for the user. The same file is in
+# both container folders; keep the two copies identical.
+COPY get-tracker /usr/local/bin/get-tracker
+RUN chmod 755 /usr/local/bin/get-tracker && get-tracker --help
+# Show a hint when someone opens a shell in the container (not in GitHub Actions)
+RUN echo 'case $- in *i*) echo; echo "Type get-tracker to download and compile the GFDL Vortex Tracker."; echo ;; esac' > /etc/profile.d/get-tracker.sh
 # Any env vars needed, most of these are also set by the entrypoint but it is not run for github actions
 # mpifort/mpicc wrap the gcc-toolset-14 compilers
 ENV MPICH_FC=/opt/rh/gcc-toolset-14/root/usr/bin/gfortran

@@ -104,7 +104,7 @@ spack:
       - zip
       - diffutils
       - git
-      - git-lfs       # needed for actions/checkout with lfs: true
+      - git-lfs       # only for older commits with test data in Git LFS
       - libgomp
       - cmake
     # labels for final image

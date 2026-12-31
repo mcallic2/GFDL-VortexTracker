@@ -1,0 +1,111 @@
+#!/bin/bash
+# ------------------------------------------------------------------------------
+# get-tracker: download and compile the GFDL Vortex Tracker inside the
+# container images. Run it from the folder you shared with the container.
+# For help: get-tracker --help
+# ------------------------------------------------------------------------------
+
+repo="https://github.com/NOAA-GFDL/GFDL-VortexTracker.git"
+version=""                  # blank = latest release
+folder="GFDL-VortexTracker"
+
+usage()
+{
+  cat << USAGE
+
+get-tracker downloads and compiles the GFDL Vortex Tracker in the current folder.
+
+  get-tracker                      latest release
+  get-tracker --version <name>     a specific release or branch (e.g. main)
+  get-tracker --repo <url>         download from another repository, such as a fork
+  get-tracker --help               show this message
+
+USAGE
+}
+
+fail() { echo -e "\n** ERROR ** $1\n" >&2; exit 1; }
+
+# ------------------------------------------------------------------------------
+# PARSE ARGS
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --version|--repo)
+      if [ -z "$2" ]; then usage; fail "$1 needs a value"; fi
+      if [ "$1" = "--version" ]; then version="$2"; else repo="$2"; fi
+      shift 2
+      ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage; fail "Unknown option: $1" ;;
+  esac
+done
+
+# ------------------------------------------------------------------------------
+# CHECK THE CURRENT FOLDER
+
+# never touch a copy that's already here; it may have the user's edits
+if [ -e "${folder}" ]; then
+  echo -e "\n${PWD}/${folder} already exists, so nothing was downloaded or changed."
+  echo -e "\nTo compile the copy you have:"
+  echo -e "\tcd ${folder}/compile"
+  echo -e "\t./compiletrkr.sh container"
+  echo -e "\nTo download a new copy, rename that folder or run get-tracker somewhere else.\n"
+  exit 0
+fi
+
+[ -w . ] || fail "Can't write to ${PWD}. Go to the folder you shared with the container and try again."
+
+# same disk as / means this folder is inside the container, not a shared one
+if [ "$(stat -c %d .)" = "$(stat -c %d /)" ]; then
+  echo -e "\n** WARNING ** ${PWD} doesn't look like a folder shared from your computer."
+  echo -e "The tracker may be deleted when the container closes."
+fi
+
+# ------------------------------------------------------------------------------
+# DOWNLOAD
+
+# release tags look like v2026.01 or 2025.01.01; ignore the "v" when sorting
+if [ -z "${version}" ]; then
+  tags=$(git ls-remote --tags --refs "${repo}") || fail "Couldn't reach ${repo}. Check your internet connection."
+  version=$(echo "${tags}" | sed 's|.*refs/tags/||' | grep -E '^v?[0-9]+(\.[0-9]+)+$' \
+            | sed 's/^\(v\{0,1\}\)\(.*\)$/\2 \1\2/' | sort -V | tail -1 | cut -d' ' -f2)
+  [ -n "${version}" ] || fail "No releases found in ${repo}. Choose a version with --version."
+fi
+
+echo -e "\nDownloading the GFDL Vortex Tracker (${version})\n"
+git -c advice.detachedHead=false clone --branch "${version}" "${repo}" "${folder}" \
+  || fail "The download failed. Check your internet connection and that '${version}' exists."
+
+# older versions can't be compiled with "compiletrkr.sh container"
+if [ ! -f "${folder}/compile/system-envs/gcc/container.sh" ]; then
+  rm -rf "${folder}"    # only the copy downloaded just above
+  fail "Version '${version}' doesn't have the container compile option. Choose a newer one with --version."
+fi
+
+# ------------------------------------------------------------------------------
+# COMPILE
+(cd "${folder}/compile" && ./compiletrkr.sh container)
+status=$?
+
+# with Docker on Linux, root in the container would own these files on the
+# user's computer; give them the same owner as the shared folder instead
+if [ "$(id -u)" -eq 0 ]; then chown -R --reference=. "${folder}" 2> /dev/null; fi
+
+for exe in gettrk.x supvit.x tave.x vint.x; do
+  [ -x "${folder}/compile/src_code/exec/${exe}" ] || status=1
+done
+[ ${status} -eq 0 ] || fail "The tracker downloaded but didn't compile. The log is in ${PWD}/${folder}/run/work/logfiles/"
+
+# ------------------------------------------------------------------------------
+# NEXT STEPS
+cat << NEXT
+
+The tracker is ready in ${PWD}/${folder}
+
+Next, fill out the setup script for your data:
+  GRIB:    ${folder}/run/scripts/grib/setup_grib.sh
+  NetCDF:  ${folder}/run/scripts/netcdf/setup_netcdf.sh
+           ${folder}/run/scripts/netcdf/atmos_netcdfvars.sh
+
+Then run the setup script from its own folder, inside this container.
+
+NEXT
