@@ -46,7 +46,7 @@ for arg in "$@"
 do
   case $arg in
     #system
-    ppan|gaea|hera|hercules|orion|ursa|wcoss2)
+    ppan|gaea|hera|hercules|orion|ursa|wcoss2|container)
     	system="${arg#*=}"
     	# if-statements go here if needed
 			shift # remove "system" from processing
@@ -77,9 +77,9 @@ do
 			echo -e "(arguments inside brackets are optional, defaults are listed below)"
 			echo -e " "
 			echo -e "Valid options for system configuration are: "
-			echo -e "\t[ gaea | hera | hercules | orion | ppan | ursa | wcoss2 ] "
+			echo -e "\t[ gaea | hera | hercules | orion | ppan | ursa | wcoss2 | container ] "
       echo -e "Valid options for compilers are: "
-			echo -e "\t[ intel(D) | gcc ] "
+			echo -e "\t[ intel(D) | gcc ] (container always uses gcc)"
       echo -e "Valid options compilations modes are: "
 			echo -e "\t[ prod(D) | debug ] "
 			echo -e "Valid cleaning options are: " 
@@ -106,6 +106,9 @@ if [ -z "${system}" ]; then
 	echo -e " "
 	exit 0
 fi
+
+# the container images only have gcc
+if [ ${system} = "container" ]; then compiler="gcc"; fi
 
 # no gcc environment currently available on gaea, orion or wcoss2
 if [[ (${system} == "gaea" || ${system} == "orion" || ${system} == "wcoss2") && ${compiler} = "gcc" ]]; then
